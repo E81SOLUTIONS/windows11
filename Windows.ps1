@@ -20,6 +20,16 @@ Baseado na discussão sobre manutenção do Windows.
 
 # Configurações iniciais
 $ErrorActionPreference = "Continue" # Continua mesmo se um comando falhar
+
+# SFC e DISM só funcionam como Administrador: avisa e sai antes de começar
+$identidade = [Security.Principal.WindowsIdentity]::GetCurrent()
+$ehAdmin = ([Security.Principal.WindowsPrincipal]$identidade).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+if (-not $ehAdmin) {
+    Write-Warning "Este script precisa ser executado como Administrador."
+    Write-Host "Abra o PowerShell com 'Executar como administrador' e rode o script de novo."
+    exit 1
+}
+
 Write-Host "=============================================="
 Write-Host "  Iniciando Script de Reparo e Manutenção"
 Write-Host "=============================================="
