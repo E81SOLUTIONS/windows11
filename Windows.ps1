@@ -5,8 +5,8 @@ Script de Reparo e Manutenção para Windows.
 .DESCRIPTION
 Este script executa uma série de comandos para realizar manutenção e reparo
 no sistema Windows, incluindo limpeza de cache DNS, atualização de apps
-via Winget, verificação e reparo de arquivos do sistema (SFC) e imagem
-do sistema (DISM).
+via Winget, verificação e reparo da imagem do sistema (DISM) e dos
+arquivos do sistema (SFC).
 
 .NOTES
 - Requer permissões de Administrador para execução.
@@ -86,28 +86,9 @@ try {
 Write-Host "" # Linha em branco para separação
 
 
-# 4. Executar Verificador de Arquivos do Sistema (SFC)
-Write-Host "== Etapa 4: Executando SFC /scannow =="
-Write-Host "Verificando e reparando arquivos do sistema. Isso pode levar um tempo..."
-try {
-    # -Wait faz o script esperar o SFC terminar
-    # -NoNewWindow evita abrir uma nova janela de console para o SFC
-    # -PassThru captura a saída para que possamos ver o progresso se necessário, mas -Wait já lida com isso visualmente.
-    $sfcProcess = Start-Process sfc -ArgumentList "/scannow" -Wait -NoNewWindow -PassThru
-    if ($sfcProcess.ExitCode -eq 0) {
-        Write-Host "Status: SFC /scannow concluído com sucesso. Nenhum problema de integridade encontrado ou reparado."
-    } elseif ($sfcProcess.ExitCode -eq 1) {
-        Write-Warning "Status: SFC /scannow encontrou problemas e NÃO conseguiu reparar todos. Verifique o log CBS.log em C:\Windows\Logs\CBS."
-    } else {
-        Write-Warning "Status: SFC /scannow retornou código de saída $($sfcProcess.ExitCode). Verifique o log CBS.log para detalhes."
-    }
-} catch {
-     Write-Error "Ocorreu um erro ao executar o SFC: $($_.Exception.Message)"
-}
-Write-Host "" # Linha em branco para separação
-
-# 5. Executar Ferramenta de Gerenciamento e Manutenção de Imagens de Implantação (DISM)
-Write-Host "== Etapa 5: Executando DISM para verificar e reparar a imagem do sistema =="
+# O DISM vem antes do SFC: ele repara a imagem que o SFC usa como fonte.
+# 4. Executar Ferramenta de Gerenciamento e Manutenção de Imagens de Implantação (DISM)
+Write-Host "== Etapa 4: Executando DISM para verificar e reparar a imagem do sistema =="
 Write-Host "Verificando e reparando a imagem do componente do Windows. Isso pode levar um tempo..."
 
 # CheckHealth apenas verifica se há corrupção e registra em logs (rápido)
@@ -140,6 +121,26 @@ try {
 }
 
 Write-Host "" # Linha em branco para separação
+# 5. Executar Verificador de Arquivos do Sistema (SFC)
+Write-Host "== Etapa 5: Executando SFC /scannow =="
+Write-Host "Verificando e reparando arquivos do sistema. Isso pode levar um tempo..."
+try {
+    # -Wait faz o script esperar o SFC terminar
+    # -NoNewWindow evita abrir uma nova janela de console para o SFC
+    # -PassThru captura a saída para que possamos ver o progresso se necessário, mas -Wait já lida com isso visualmente.
+    $sfcProcess = Start-Process sfc -ArgumentList "/scannow" -Wait -NoNewWindow -PassThru
+    if ($sfcProcess.ExitCode -eq 0) {
+        Write-Host "Status: SFC /scannow concluído com sucesso. Nenhum problema de integridade encontrado ou reparado."
+    } elseif ($sfcProcess.ExitCode -eq 1) {
+        Write-Warning "Status: SFC /scannow encontrou problemas e NÃO conseguiu reparar todos. Verifique o log CBS.log em C:\Windows\Logs\CBS."
+    } else {
+        Write-Warning "Status: SFC /scannow retornou código de saída $($sfcProcess.ExitCode). Verifique o log CBS.log para detalhes."
+    }
+} catch {
+     Write-Error "Ocorreu um erro ao executar o SFC: $($_.Exception.Message)"
+}
+Write-Host "" # Linha em branco para separação
+
 Write-Host "=============================================="
 Write-Host "  Script de Reparo e Manutenção Concluído"
 Write-Host "=============================================="
