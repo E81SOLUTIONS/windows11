@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
 Script de Reparo e Manutenção para Windows.
 
